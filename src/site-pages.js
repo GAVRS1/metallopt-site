@@ -2,7 +2,23 @@ import {blogEntries} from './blog-index.js?v=aa162b052c8a';
 import {categories} from './catalog-categories.js?v=aa162b052c8a';
 export const siteOrigin='https://metalloptmsk.ru';
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const categoryTitles={
+  "stalnaya_polosa": "Стальная полоса — размеры и расчёт массы | МеталлОпт МСК",
+  "provoloka_armaturnaya": "Арматурная проволока ВР-1 и 1,2 мм | МеталлОпт МСК",
+  "armatura/armatura_a1": "Гладкая арматура А240 (А1) — цены за тонну | МеталлОпт МСК",
+  "setka_metallicheskaya/setka_iz_armatury": "Сетка из арматуры — размеры ячеек и цены за м² | МеталлОпт МСК",
+  "setka_metallicheskaya/setka_otsinkovannaya": "Оцинкованная сетка 50×50 и 100×100 мм — цены за м² | МеталлОпт МСК",
+  "setka_metallicheskaya/setka_svarnaya": "Сварная сетка 50×50 и 100×100 мм — цены за м² | МеталлОпт МСК",
+  "truby_stalnye/truby_besshovnye_goryachedeformirovannye": "Бесшовные горячедеформированные трубы 219–426 мм | МеталлОпт МСК"
+};
 const catalogCopy={
+ "truby_stalnye/truby_besshovnye_goryachedeformirovannye":["Трубы бесшовные горячедеформированные", "Наружный диаметр, толщина стенки и цены за тонну для пяти типоразмеров. Примеры расчёта внутреннего диаметра труб 219×6 и 273×8 мм."],
+ "setka_metallicheskaya/setka_svarnaya":["Сетка сварная", "Сравните цены сварной сетки с проволокой 3, 4 и 5 мм. Узнайте, как прочитать маркировку и рассчитать стоимость по площади карт."],
+ "setka_metallicheskaya/setka_otsinkovannaya":["Сетка оцинкованная", "Сравните артикулы оцинкованной сетки с проволокой 3 и 4 мм. Укажите требуемую площадь и формат поставки для расчёта партии."],
+ "setka_metallicheskaya/setka_iz_armatury":["Сетка из арматуры", "Сравните сетку с ячейкой 100×100 и 150×150 мм. В карточках указаны диаметр стержня и цена квадратного метра."],
+ "armatura/armatura_a1":["Арматура A240C (А1)", "Гладкая арматура диаметром от 6 до 14 мм. Сравните цены за тонну и рассчитайте общую длину заготовок по количеству и размеру отрезков."],
+ "provoloka_armaturnaya":["Проволока арматурная", "Проволока ВР-1 и арматурная проволока диаметром 1,2 мм. Укажите массу, длину отрезков или размер бухты для расчёта поставки в Москву."],
+ "stalnaya_polosa":["Стальная полоса", "Полоса 20×4, 25×4, 30×4, 40×4 и 50×5 мм. Пример расчёта массы по длине и сечению. Стоимость партии уточняйте при заказе."],
  armatura:['Строительная арматура','Арматура А500С и А240С. Сравните диаметры и длину стержней, посмотрите цену за тонну и выберите позиции для заказа.'],
  'armatura/armatura_a3':['Арматура А500С','Рифлёная арматура А500С для строительства. Выберите диаметр стержня и сравните цены за тонну.'],
  truby_stalnye:['Стальные трубы','Круглые электросварные и бесшовные трубы, квадратные и прямоугольные профили. Сравните сечение и толщину стенки.'],
@@ -42,7 +58,7 @@ if(entry||path==='/articles/'){
  const title=entry?.title||'Статьи о металлопрокате';
  return {path,title:title+' | МеталлОпт МСК',description:entry?.title||'Материалы о выборе и обработке металлопроката.',url:siteOrigin+path,indexable:true};
 }
-const category=categories.find(c=>path==='/catalog/'+c.id+'/');const titles={'/':'Металлопрокат оптом в Москве с доставкой | МеталлОпт МСК','/catalog/':'Каталог металлопроката: ассортимент и цены | МеталлОпт МСК','/privacy/':'Политика конфиденциальности | МеталлОпт МСК','/sitemap/':'Карта сайта | МеталлОпт МСК','/cart/':'Корзина | МеталлОпт МСК','/thanks/':'Заявка отправлена | МеталлОпт МСК'};const title=category?catalogCopyFor(category)[0]+' — цены в Москве | МеталлОпт МСК':titles[path]||'Страница не найдена | МеталлОпт МСК';const description=category?catalogCopyFor(category)[1]:path==='/catalog/'?catalogCopyFor(null)[1]:path==='/privacy/'?'Обработка заявок, хранение корзины, настройки cookies и конфиденциальность на metalloptmsk.ru.':path==='/sitemap/'?'Разделы сайта и категории каталога МеталлОпт МСК.':'Оптовые поставки металлопроката в Москве и Московской области. Арматура, стальные трубы, листы и балки. Рассчитаем заказ с металлообработкой и доставкой по России.';return {path,title,description,url:siteOrigin+path,indexable:!!category||['/','/catalog/','/privacy/','/sitemap/'].includes(path)};}
+const category=categories.find(c=>path==='/catalog/'+c.id+'/');const titles={'/':'Металлопрокат оптом в Москве с доставкой | МеталлОпт МСК','/catalog/':'Каталог металлопроката: ассортимент и цены | МеталлОпт МСК','/privacy/':'Политика конфиденциальности | МеталлОпт МСК','/sitemap/':'Карта сайта | МеталлОпт МСК','/cart/':'Корзина | МеталлОпт МСК','/thanks/':'Заявка отправлена | МеталлОпт МСК'};const title=category?(categoryTitles[category.id] || catalogCopyFor(category)[0]+' — цены в Москве | МеталлОпт МСК'):titles[path]||'Страница не найдена | МеталлОпт МСК';const description=category?catalogCopyFor(category)[1]:path==='/catalog/'?catalogCopyFor(null)[1]:path==='/privacy/'?'Обработка заявок, хранение корзины, настройки cookies и конфиденциальность на metalloptmsk.ru.':path==='/sitemap/'?'Разделы сайта и категории каталога МеталлОпт МСК.':'Оптовые поставки металлопроката в Москве и Московской области. Арматура, стальные трубы, листы и балки. Рассчитаем заказ с металлообработкой и доставкой по России.';return {path,title,description,url:siteOrigin+path,indexable:!!category||['/','/catalog/','/privacy/','/sitemap/'].includes(path)};}
 export function structuredData(meta){const home=siteOrigin+'/';if(meta.path==='/')return {'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'МеталлОпт МСК',url:home,inLanguage:'ru-RU'},{'@type':'Organization',name:'МеталлОпт МСК',legalName:'ООО «ИТ ВЕКТОР»',url:home,email:'metall.optmsk@yandex.ru',telephone:'+79035817142'}]};
 const crumbs=[['Главная',home]];
 if(meta.path.startsWith('/catalog/')){crumbs.push(['Каталог металлопроката',home+'catalog/']);for(const c of categories.filter(c=>meta.path.startsWith('/catalog/'+c.id+'/')))crumbs.push([c.name,home+'catalog/'+c.id+'/']);}
