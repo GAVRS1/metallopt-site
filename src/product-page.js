@@ -1,5 +1,5 @@
 import icons from './icons.js?v=aa162b052c8a';
-import {escapeHtml as esc,relatedProductsMarkup} from './site-pages.js?v=aa162b052c8a';
+import {escapeHtml as esc,relatedProductsMarkup,productHeading} from './site-pages.js?v=audit-270101';
 const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
 const unitLabel=u=>({'т':'тонну','шт':'штуку','м':'метр','м²':'м²','кг':'кг','лист':'лист','рулон':'рулон'}[u]||u);
 export const price=p=>p.price===null?'По запросу':`${money(p.price)} ₽ <small>за ${esc(unitLabel(p.unit))}</small>`;
@@ -10,7 +10,7 @@ export function singleProductBody(p,cart){
  const stock={in_stock:'В наличии',on_order:'Под заказ',out_of_stock:'Нет в наличии'};
  return `<article class="sku-layout" data-product="${esc(p.id)}">
  <button type="button" class="sku-photo" data-photo="${esc(p.id)}" aria-label="Увеличить фотографию">${image(p,"eager")}</button>
- <div class="sku-details"><h1>${esc(p.name)}</h1><div class="sku-meta"><span>Артикул ${esc(p.sku)}</span><span class="product-stock ${p.status}">${stock[p.status]}</span></div>
+ <div class="sku-details"><h1>${esc(productHeading(p))}</h1><div class="sku-meta"><span>Артикул ${esc(p.sku)}</span><span class="product-stock ${p.status}">${stock[p.status]}</span></div>
  <dl class="sku-specs">${props(p)}</dl><div class="product-price">${price(p)}</div>${productOrder(p,cart)}<a class="sku-cart-link" href="/cart/">Перейти в корзину</a></div></article>`;
 }
 export function productPageMarkup(product,categoryName,products,cart={}){

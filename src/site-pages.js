@@ -1,8 +1,9 @@
-import {blogEntries} from './blog-index.js?v=aa162b052c8a';
+import {blogEntries} from './blog-index.js?v=audit-270101';
 import {categories} from './catalog-categories.js?v=aa162b052c8a';
 export const siteOrigin='https://metalloptmsk.ru';
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryTitles={
+ "balka/dvutavr_shirokopolochnyy":"Широкополочные двутавры 20Ш1 и 30Ш1 | МеталлОпт МСК",
   "stalnaya_polosa": "Стальная полоса — размеры и расчёт массы | МеталлОпт МСК",
   "provoloka_armaturnaya": "Арматурная проволока ВР-1 и 1,2 мм | МеталлОпт МСК",
   "armatura/armatura_a1": "Гладкая арматура А240 (А1) — цены за тонну | МеталлОпт МСК",
@@ -12,6 +13,7 @@ const categoryTitles={
   "truby_stalnye/truby_besshovnye_goryachedeformirovannye": "Бесшовные горячедеформированные трубы 219–426 мм | МеталлОпт МСК"
 };
 const catalogCopy={
+ "balka/dvutavr_shirokopolochnyy":["Широкополочные двутавры","Сравните балки 20Ш1 и 30Ш1 из каталога. Для расчёта стоимости укажите обозначение профиля, марку стали, длину и количество."],
  "truby_stalnye/truby_besshovnye_goryachedeformirovannye":["Трубы бесшовные горячедеформированные", "Наружный диаметр, толщина стенки и цены за тонну для пяти типоразмеров. Примеры расчёта внутреннего диаметра труб 219×6 и 273×8 мм."],
  "setka_metallicheskaya/setka_svarnaya":["Сетка сварная", "Сравните цены сварной сетки с проволокой 3, 4 и 5 мм. Узнайте, как прочитать маркировку и рассчитать стоимость по площади карт."],
  "setka_metallicheskaya/setka_otsinkovannaya":["Сетка оцинкованная", "Сравните артикулы оцинкованной сетки с проволокой 3 и 4 мм. Укажите требуемую площадь и формат поставки для расчёта партии."],
@@ -38,33 +40,51 @@ export function relatedProductsMarkup(product, inventory) {
  if (!related.length) return '';
  const cards = related.map(item => {
   const price = item.price === null ? 'Цена по запросу' : item.price.toLocaleString('ru-RU')+' ₽ / '+item.unit;
-  return `<a class="related-item" href="${productPath(item)}"><img loading="lazy" src="${escapeHtml(item.image)}" alt=""><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(price)}</strong></a>`;
+  return `<a class="related-item" href="${productPath(item)}"><img loading="lazy" width="380" height="200" src="${escapeHtml(item.image)}" alt=""><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(price)}</strong></a>`;
  }).join('');
  return `<section class="sku-related"><div class="related-heading"><h2>Похожие товары</h2><div class="related-controls"><button type="button" data-related-step="-1" aria-label="Предыдущие товары" aria-controls="related-track">←</button><button type="button" data-related-step="1" aria-label="Следующие товары" aria-controls="related-track">→</button></div></div><div id="related-track" tabindex="0" aria-label="Похожие товары" class="related-grid">${cards}</div></section>`;
 }
+export const productHeading = p => ['5124','5125','5126','5127'].includes(p.sku)
+ ? p.name+' · арт. '+p.sku : p.name;
 export function productMeta(product) {
  const path = productPath(product);
  const details = Object.entries(product.props).map(([label,value]) => label + ': ' + value).join('; ');
- return {path, url:siteOrigin+path, title:product.name+' | МеталлОпт МСК',
-  description:[product.name,details,'Артикул '+product.sku].filter(Boolean).join('. '), indexable:true};
+ return {path, url:siteOrigin+path, title:productHeading(product)+' | МеталлОпт МСК',
+  description:[product.name,details.length+product.name.length>164
+   ? Object.entries(product.props).filter(([k])=>!/^Сторона|^Марка стали/.test(k)).map(([k,v])=>k.replace(/, мм$/,'')+': '+v).join('; ') : details,'Артикул '+product.sku].filter(Boolean).join('. '), indexable:true};
 }
 export function productSchema(product) {
+ const offer=product.price>0 && product.category!=='provoloka_armaturnaya' ? {
+  '@type':'Offer',url:siteOrigin+productPath(product),price:product.price,priceCurrency:'RUB',
+  priceSpecification:{'@type':'UnitPriceSpecification',price:product.price,priceCurrency:'RUB',
+    referenceQuantity:{'@type':'QuantitativeValue',value:1,unitText:product.unit}},
+  availability:({in_stock:'https://schema.org/InStock',out_of_stock:'https://schema.org/OutOfStock'})[product.status]
+ } : null;
  return {'@context':'https://schema.org','@type':'Product',name:product.name,sku:product.sku,
+  ...(offer?{offers:offer}:{}),
   url:siteOrigin+productPath(product),image:product.image,
   additionalProperty:Object.entries(product.props).map(([name,value])=>({'@type':'PropertyValue',name,value}))};
 }
 export function pageMeta(path){path=path==='/'?'/':path.replace(/\/$/,'')+'/';const entry=blogEntries.find(item=>item.path===path);
 if(entry||path==='/articles/'){
- const title=entry?.title||'Статьи о металлопрокате';
- return {path,title:title+' | МеталлОпт МСК',description:entry?.title||'Материалы о выборе и обработке металлопроката.',url:siteOrigin+path,indexable:true};
+ const title=entry?.seoTitle||entry?.title||'Статьи о металлопрокате';
+ return {path,title:title+' | МеталлОпт МСК',description:entry?.description||'Материалы о выборе и обработке металлопроката.',url:siteOrigin+path,indexable:true,article:entry};
 }
 const category=categories.find(c=>path==='/catalog/'+c.id+'/');const titles={'/':'Металлопрокат оптом в Москве с доставкой | МеталлОпт МСК','/catalog/':'Каталог металлопроката: ассортимент и цены | МеталлОпт МСК','/privacy/':'Политика конфиденциальности | МеталлОпт МСК','/sitemap/':'Карта сайта | МеталлОпт МСК','/cart/':'Корзина | МеталлОпт МСК','/thanks/':'Заявка отправлена | МеталлОпт МСК'};const title=category?(categoryTitles[category.id] || catalogCopyFor(category)[0]+' — цены в Москве | МеталлОпт МСК'):titles[path]||'Страница не найдена | МеталлОпт МСК';const description=category?catalogCopyFor(category)[1]:path==='/catalog/'?catalogCopyFor(null)[1]:path==='/privacy/'?'Обработка заявок, хранение корзины, настройки cookies и конфиденциальность на metalloptmsk.ru.':path==='/sitemap/'?'Разделы сайта и категории каталога МеталлОпт МСК.':'Оптовые поставки металлопроката в Москве и Московской области. Арматура, стальные трубы, листы и балки. Рассчитаем заказ с металлообработкой и доставкой по России.';return {path,title,description,url:siteOrigin+path,indexable:!!category||['/','/catalog/','/privacy/','/sitemap/'].includes(path)};}
 export function structuredData(meta){const home=siteOrigin+'/';if(meta.path==='/')return {'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'МеталлОпт МСК',url:home,inLanguage:'ru-RU'},{'@type':'Organization',name:'МеталлОпт МСК',legalName:'ООО «ИТ ВЕКТОР»',url:home,email:'metall.optmsk@yandex.ru',telephone:'+79035817142'}]};
+if(meta.article){
+ const article={'@type':'Article',headline:meta.article.title,description:meta.description,
+  mainEntityOfPage:meta.url,url:meta.url,inLanguage:'ru-RU'};
+ if(meta.article.image)article.image=new URL(meta.article.image,home).href;
+ return {'@context':'https://schema.org','@graph':[article,{'@type':'BreadcrumbList',
+  itemListElement:[['Главная',home],['Статьи',home+'articles/'],[meta.article.title,meta.url]]
+   .map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}]};
+}
 const crumbs=[['Главная',home]];
 if(meta.path.startsWith('/catalog/')){crumbs.push(['Каталог металлопроката',home+'catalog/']);for(const c of categories.filter(c=>meta.path.startsWith('/catalog/'+c.id+'/')))crumbs.push([c.name,home+'catalog/'+c.id+'/']);}
 else crumbs.push([meta.title.split(' | ')[0],meta.url]);
 return {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))};}
-export function applySeo(path){const m=pageMeta(path);document.title=m.title;const ld=document.head.querySelector('script[type="application/ld+json"]');if(ld)ld.textContent=JSON.stringify(structuredData(m));const set=(selector,tag,attrs)=>{let el=document.head.querySelector(selector);if(!el){el=document.createElement(tag);document.head.append(el);}for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);};set('meta[name=description]','meta',{name:'description',content:m.description});set('meta[name=robots]','meta',{name:'robots',content:m.indexable?'index,follow':'noindex,follow'});set('link[rel=canonical]','link',{rel:'canonical',href:m.url});for(const [name,content]of Object.entries({title:m.title,description:m.description,url:m.url,type:'website',site_name:'МеталлОпт МСК',locale:'ru_RU'}))set('meta[property="og:'+name+'"]','meta',{property:'og:'+name,content});}
+export function applySeo(path){const m=pageMeta(path);document.title=m.title;const ld=document.head.querySelector('script[type="application/ld+json"]');if(ld)ld.textContent=JSON.stringify(structuredData(m));const set=(selector,tag,attrs)=>{let el=document.head.querySelector(selector);if(!el){el=document.createElement(tag);document.head.append(el);}for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);};set('meta[name=description]','meta',{name:'description',content:m.description});set('meta[name=robots]','meta',{name:'robots',content:m.indexable?'index,follow':'noindex,follow'});set('link[rel=canonical]','link',{rel:'canonical',href:m.url});for(const [name,content]of Object.entries({title:m.title,description:m.description,url:m.url,type:m.article?'article':'website',site_name:'МеталлОпт МСК',locale:'ru_RU'}))set('meta[property="og:'+name+'"]','meta',{property:'og:'+name,content});}
 export const sitemapMarkup=()=>`<section class="shell section prose site-map"><h2>Разделы</h2><ul>${[['/','Главная'],['/catalog/','Каталог'],['/#services','Услуги'],['/#geography','Доставка'],['/#articles','Статьи'],['/#about','О компании'],['/#contact','Контакты'],['/privacy/','Политика конфиденциальности']].map(([u,n])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul><h2>Категории каталога</h2><ul>${categories.filter(c=>!c.parent).map(c=>`<li><a href="/catalog/${c.id}/">${escapeHtml(c.name)}</a><ul>${categories.filter(d=>d.parent===c.id).map(d=>`<li><a href="/catalog/${d.id}/">${escapeHtml(d.name)}</a></li>`).join('')}</ul></li>`).join('')}</ul><p><a href="/sitemap.xml">XML-карта для поисковых систем</a></p></section>`;
 export const privacyMarkup=()=>`<section class="shell section prose privacy-document">
 <p class="privacy-edition">Политика в отношении обработки персональных данных<br>Редакция от 13 ноября 2026 года</p>
