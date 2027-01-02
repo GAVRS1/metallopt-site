@@ -54,16 +54,19 @@ export function productMeta(product) {
    ? Object.entries(product.props).filter(([k])=>!/^Сторона|^Марка стали/.test(k)).map(([k,v])=>k.replace(/, мм$/,'')+': '+v).join('; ') : details,'Артикул '+product.sku].filter(Boolean).join('. '), indexable:true};
 }
 export function productSchema(product) {
- const offer=product.price>0 && product.category!=='provoloka_armaturnaya' ? {
-  '@type':'Offer',url:siteOrigin+productPath(product),price:product.price,priceCurrency:'RUB',
-  priceSpecification:{'@type':'UnitPriceSpecification',price:product.price,priceCurrency:'RUB',
-    referenceQuantity:{'@type':'QuantitativeValue',value:1,unitText:product.unit}},
-  availability:({in_stock:'https://schema.org/InStock',out_of_stock:'https://schema.org/OutOfStock'})[product.status]
- } : null;
- return {'@context':'https://schema.org','@type':'Product',name:product.name,sku:product.sku,
-  ...(offer?{offers:offer}:{}),
-  url:siteOrigin+productPath(product),image:product.image,
-  additionalProperty:Object.entries(product.props).map(([name,value])=>({'@type':'PropertyValue',name,value}))};
+ const url=siteOrigin+productPath(product);
+ const description=productMeta(product).description;
+ const numericPrice=Number(product.price);
+ // Prices with an unconfirmed unit (wire) must not be advertised as structured offers.
+ if(!Number.isFinite(numericPrice)||numericPrice<=0||product.category==='provoloka_armaturnaya')
+  return {'@context':'https://schema.org','@type':'WebPage','@id':url+'#webpage',url,name:product.name,description};
+ const availability=({in_stock:'https://schema.org/InStock',out_of_stock:'https://schema.org/OutOfStock'})[product.status];
+ const referenceQuantity={'@type':'QuantitativeValue',value:1,unitText:product.unit,...(product.unit==='т'?{unitCode:'TNE'}:{})};
+ return {'@context':'https://schema.org','@type':'Product','@id':url+'#product',name:product.name,description,sku:product.sku,url,image:product.image,
+  additionalProperty:Object.entries(product.props).map(([name,value])=>({'@type':'PropertyValue',name,value})),
+  offers:{'@type':'Offer','@id':url+'#offer',url,price:String(numericPrice),priceCurrency:'RUB',
+   ...(availability?{availability}:{}),seller:{'@type':'Organization',name:'МеталлОпт МСК',url:siteOrigin+'/'},
+   priceSpecification:{'@type':'UnitPriceSpecification',price:numericPrice,priceCurrency:'RUB',referenceQuantity}}};
 }
 export function pageMeta(path){path=path==='/'?'/':path.replace(/\/$/,'')+'/';const entry=blogEntries.find(item=>item.path===path);
 if(entry||path==='/articles/'){
